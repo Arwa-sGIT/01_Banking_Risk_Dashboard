@@ -117,7 +117,8 @@ const rwa = portfolio.reduce((sum, loan) =>
 ## Data Schema
 
 | Field | Type | Business Purpose |
-|-------| `Loan_ID` | String | Unique facility identifier |
+| --- | --- | --- |
+| `Loan_ID` | String | Unique facility identifier |
 | `Outstanding_Balance_EUR` | Number | Current exposure (€651,600-€52,187,000 in the embedded 49-row sample (€422,000-€47,739,400 in the full CSV)) |
 | `Credit_Rating` | Enum | AAA → CCC (simplified risk-weight bands) |
 | `Days_Past_Due` | Number | 0-86 days in the full dataset (max 26 in the embedded sample) (watchlist trigger) |
@@ -180,7 +181,7 @@ cd 01_Banking_Risk_Dashboard
 # Serve locally (the JSX is fetched, so file:// can block it)
 npm start
 # or:
-python -m http.server 8000
+python3 -m http.server 8000
 # Navigate to localhost:8000
 ```
 
@@ -252,8 +253,6 @@ python -m http.server 8000
 
 
 
----
-
 ## Known Limitations
 
 - **Dataset size**: 49 facilities hard-coded in the component (750 available in CSV)
@@ -267,8 +266,6 @@ python -m http.server 8000
 - **Tailwind CDN**: Console warning about production use
   - Reason: CDN-based setup for simplicity
   - Impact: None (warning is informational only)
-
----
 
 - **Simplified risk weights**: Basel-inspired rating-band weights are illustrative, not regulatory capital
 - **Company names**: real French firms attached to synthetic figures — adverse states (late payment, expired KYC, low rating) are fictional and say nothing about the real companies
@@ -288,8 +285,6 @@ python -m http.server 8000
 
 
 
-
----
 
 ## Data Attribution
 
