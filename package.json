@@ -1,1 +1,11 @@
-
+{
+  "description": "Risk monitoring dashboard for corporate banking (React via CDN, synthetic data).",
+  "license": "MIT",
+  "name": "corporate-banking-risk-dashboard",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "version": "1.0.0"
+}
