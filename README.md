@@ -176,10 +176,10 @@ const getRiskWeight = (rating) => {
 git clone https://github.com/Arwa-sGIT/01_Banking_Risk_Dashboard.git
 cd 01_Banking_Risk_Dashboard
 
-# Open in browser (no build step)
-open index.html
 
-# Or serve locally
+# Serve locally (the JSX is fetched, so file:// can block it)
+npm start
+# or:
 python -m http.server 8000
 # Navigate to localhost:8000
 ```
@@ -187,7 +187,7 @@ python -m http.server 8000
 **Test the dashboard:**
 1. Press `⌘K` to focus search
 2. Type "TotalEnergies" (should highlight match)
-3. Click "Morning Watchlist" (flags 12 exceptions)
+3. Click "Morning Watchlist" (flags 19 of 49 facilities)
 4. Select "Energy" in Stress Test (shows sector exposure)
 5. Click any table row (expands details)
 
