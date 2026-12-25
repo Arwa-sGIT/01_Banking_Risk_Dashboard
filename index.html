@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1e293b" />
-    <meta name="description" content="Corporate Banking Risk Dashboard - Real-time monitoring of 750+ loan facilities" />
+    <meta name="description" content="Corporate Banking Risk Dashboard - Interactive monitoring of 49 synthetic corporate facilities" />
     <meta name="author" content="Arwa Saih" />
     
     <title>Banking Control Tower | Corporate Risk Dashboard</title>
@@ -31,7 +31,8 @@
     <!-- Import Lucide Icons as script -->
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     
-    <!-- Load the React Component (must be in same directory as index.html) -->
+    <!-- Load the shared risk logic, then the React component -->
+    <script src="src/riskLogic.js"></script>
     <script type="text/babel" src="src/BankingControlTower.jsx"></script>
   </body>
 </html>

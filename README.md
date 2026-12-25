@@ -1,7 +1,7 @@
 
 # Corporate Banking Risk Dashboard
  
-Real-time portfolio monitoring system built with React and synthetic banking data. Demonstrates rules-based risk detection, compliance tracking, and interactive data visualization for corporate lending portfolios.
+Interactive portfolio monitoring dashboard built with React and synthetic banking data. Demonstrates rules-based risk detection, compliance tracking, and interactive data visualization for corporate lending portfolios. The embedded sample shows 49 synthetic corporate facilities.
 
 **[Live Demo](https://arwa-sgit.github.io/01_Banking_Risk_Dashboard/)** • **[View Source](https://github.com/Arwa-sGIT/01_Banking_Risk_Dashboard)**
 
@@ -21,15 +21,15 @@ Manual review = 2 hours/day. Automated exception detection = 15 minutes.
 Built an interactive dashboard that automatically flags exceptions using deterministic business rules:
 
 ```javascript
-// Watchlist Logic (Management by Exception)
+// Watchlist Logic (Management by Exception) - shouldFlag in src/riskLogic.js
 const shouldFlag = (loan) => {
-  return loan.daysPastDue > 0 ||           // Rule A: Late payments
-         loan.kycStatus !== 'Valid' ||     // Rule B: Compliance gaps
-         loan.creditRating.startsWith('C') // Rule C: High risk
+  return loan.Days_Past_Due > 0 ||           // Rule A: Late payments
+         loan.KYC_Status !== 'Valid' ||     // Rule B: Compliance gaps
+         loan.Credit_Rating.startsWith('C') // Rule C: High risk
 }
 ```
 
-**Result**: 87.5% reduction in daily review time. 12/50 high-priority cases surfaced automatically.
+**Illustrative estimate**: manual review of 2 hours/day vs ~15 minutes with exception filtering (87.5% in that scenario; not a measured result). The watchlist rules flag 19 of the 49 embedded facilities (38.8%).
 
 ---
 
@@ -42,12 +42,11 @@ const shouldFlag = (loan) => {
 
 **Data Engineering**
 - Python data generation (`pandas`, `numpy`)
-- 750 synthetic corporate loans across 9 sectors
+- 750 synthetic corporate loans across 8 sectors
 - Realistic credit ratings, payment delays, KYC statuses
 
 **Business Logic**
-- Basel III risk-weighted asset calculations
-- RFM-style exception filtering
+- Simplified, Basel-inspired risk weights (illustrative, not regulatory capital)
 - Sector concentration risk analysis
 
 ---
@@ -56,7 +55,8 @@ const shouldFlag = (loan) => {
 
 ### Data Flow
 ```
-CSV (750 loans) → Python generator → React state → useMemo filters → UI
+Notebook generator → CSV (750 loans, 8 sectors, in data/)
+49-row sample hard-coded in the component → React state → useMemo filters → UI (the dashboard does not load the CSV)
 ```
 
 ### Component Structure
@@ -66,12 +66,11 @@ BankingControlTower
   ├─ Search Bar (autocomplete, keyboard shortcuts)
   ├─ View Toggle (Watchlist / Stress Test)
   ├─ Sector Filter (stress testing)
-  └─ Data Table (expandable rows, real-time filtering)
+  └─ Data Table (expandable rows, instant client-side filtering)
 ```
 
 ### Performance
 - `useMemo` for filtered datasets (prevents unnecessary re-renders)
-- Search debouncing via state management
 - Lazy expansion of table rows
 
 ---
@@ -81,21 +80,22 @@ BankingControlTower
 **1. Intelligent Search**
 - Autocomplete with top 5 matches
 - Keyboard shortcut: `⌘K` / `Ctrl+K`
-- Real-time highlighting with `<mark>` tags
+- Instant highlighting with `<mark>` tags
 - Filters across client name, loan ID, sector
 
 **2. Morning Watchlist**
 - Deterministic filtering (no ML/AI)
-- Surfaces 24% of portfolio requiring action
+- Flags 19 of 49 embedded facilities (38.8%) requiring action
 - Three-rule exception logic (late payment, KYC, rating)
 
 **3. Stress Test Simulator**
 - Interactive sector filtering
-- Real-time KPI recalculation
+- Instant KPI recalculation
 - Concentration risk visualization
-- Example: "Energy" sector → €65M exposure across 5 clients
+- Example: "Energy" sector → €150M exposure across 7 clients
 
-**4. Basel III Calculations**
+**4. Simplified Risk Weights (Basel-inspired)**
+Illustrative rating-band weights only — not a regulatory capital/RWA calculation. Implemented in src/riskLogic.js and covered by tests.
 ```javascript
 // Risk weight mapping
 const riskWeights = {
@@ -117,17 +117,16 @@ const rwa = portfolio.reduce((sum, loan) =>
 ## Data Schema
 
 | Field | Type | Business Purpose |
-|-------|------|------------------|
-| `Loan_ID` | String | Unique facility identifier |
-| `Outstanding_Balance_EUR` | Number | Current exposure (€651K - €52M) |
-| `Credit_Rating` | Enum | AAA → CCC (Basel III mapping) |
-| `Days_Past_Due` | Number | 0-60 days (watchlist trigger) |
+|-------| `Loan_ID` | String | Unique facility identifier |
+| `Outstanding_Balance_EUR` | Number | Current exposure (€651,600-€52,187,000 in the embedded 49-row sample (€422,000-€47,739,400 in the full CSV)) |
+| `Credit_Rating` | Enum | AAA → CCC (simplified risk-weight bands) |
+| `Days_Past_Due` | Number | 0-86 days in the full dataset (max 26 in the embedded sample) (watchlist trigger) |
 | `KYC_Status` | Enum | Valid / Expiring Soon / Expired |
 | `Risk_Flag` | Enum | Performing / Grace Period / Watch List |
-| `Interest_Rate_Pct` | Number | 2.5% - 8.2% range |
+| `Interest_Rate_Pct` | Number | 2.5% - 8.5% (full CSV) range |
 | `Utilization_Rate_Pct` | Number | For revolving credit facilities |
 
-**Full schema**: 750 loans × 20 fields (see `data/data_dictionary.md`)
+The full CSV has 750 loans × 20 fields; `data/data_dictionary.md` documents 7 key columns.
 
 ---
 
@@ -157,7 +156,7 @@ useEffect(() => {
 }, []);
 ```
 
-### Risk-Weighted Assets (Basel III)
+### Risk Weights (simplified, Basel-inspired)
 ```javascript
 const getRiskWeight = (rating) => {
   if (rating.startsWith('AAA') || rating.startsWith('AA')) return 0.20;
@@ -194,26 +193,31 @@ python -m http.server 8000
 
 ---
 
+## Tests
+
+`npm test` — Node built-in test runner, 3 tests covering risk weights, watchlist rules, and KPI/RWA maths in src/riskLogic.js.
+
 ## Project Structure
 
 ```
 01_Banking_Risk_Dashboard/
 ├── index.html                         # Entry point (CDN-based React)
 ├── src/
-│   └── BankingControlTower.jsx        # Main component (48KB, 50 clients)
+│   └── BankingControlTower.jsx        # Main component (49 embedded facilities)
+│   └── riskLogic.js          # Shared risk logic
+├── tests/
+│   └── riskLogic.test.js     # Node test suite
 ├── data/
 │   ├── banking_portfolio_data.csv     # 750 synthetic loans
 │   └── data_dictionary.md             # Schema documentation
 ├── notebooks/
 │   └── 01_Data_Generation.ipynb       # Python data generator
-├── screenshots/
-│   ├── 01_search_demo.png
-│   ├── 02_watchlist_view.png
-│   └── 03_stress_test.png
-├── package.json                        # Dependencies reference
+├── package.json                        # Start/test scripts
 ├── .gitignore                         # Git configuration
 ├── DATA_INTEGRATION_GUIDE.md          # Full dataset integration
 └── README.md                           # This file
+├── LICENSE                   # MIT
+└── STATUS.md                 # Project status
 ```
 
 ---
@@ -230,7 +234,7 @@ python -m http.server 8000
 - Demonstrates data engineering skills (Python generation)
 - Avoids confidentiality issues with real banking data
 - Fully reproducible dataset
-- Realistic distributions (85% performing, 15% exceptions)
+- In the full CSV, 87.2% of loans are flagged Performing; the watchlist rules flag 54.9% of the full CSV, driven mainly by KYC status (266 Expired + 67 Expiring Soon)
 
 **Why deterministic rules vs. ML?**
 - Regulatory compliance requirements (explainability)
@@ -246,21 +250,13 @@ python -m http.server 8000
 
 ---
 
-## Performance Metrics
 
-| Metric | Value |
-|--------|-------|
-| Initial load | ~150KB (gzipped) |
-| Time to interactive | <2s on 4G |
-| Search response | <50ms |
-| Filter recalculation | <100ms |
-| Accessibility score | 95/100 (Lighthouse) |
 
 ---
 
 ## Known Limitations
 
-- **Dataset size**: 50 clients rendered (750 available in CSV)
+- **Dataset size**: 49 facilities hard-coded in the component (750 available in CSV)
   - Reason: Performance optimization for demo
   - Solution: Pagination or virtualization for full dataset
   
@@ -274,6 +270,10 @@ python -m http.server 8000
 
 ---
 
+- **Simplified risk weights**: Basel-inspired rating-band weights are illustrative, not regulatory capital
+- **Company names**: real French firms attached to synthetic figures — adverse states (late payment, expired KYC, low rating) are fictional and say nothing about the real companies
+- **CDN demo setup**: React/Tailwind/Babel via CDN is a demo setup, not a production build
+
 ## Future Improvements
 
 - [ ] Virtualized table (react-window) for 750+ rows
@@ -281,38 +281,31 @@ python -m http.server 8000
 - [ ] Historical trend charts (payment performance over time)
 - [ ] PDF export with executive summary
 - [ ] Dark mode toggle
-- [ ] API integration for real-time data
+- [ ] API integration for a live data feed
 
 ---
 
-## Screenshots
 
-### Dashboard Overview
-![Dashboard Overview](screenshots/01_search_demo.png)
 
-### Morning Watchlist View
-![Watchlist](screenshots/02_watchlist_view.png)
 
-### Stress Test Simulator
-![Stress Test](screenshots/03_stress_test.png)
 
 ---
 
 ## Data Attribution
 
-Synthetic corporate banking data generated using Python for educational purposes. Company names mapped to real CAC 40 corporations for realism. All financial figures are synthetic.
+Synthetic corporate banking data generated using Python for educational purposes. Company names are real CAC 40 / French companies, but all figures and adverse states (late payment, expired KYC, low rating) are synthetic/fictional and say nothing about the real companies.
 
 ---
 
 ## License
 
-MIT License - Free for educational and portfolio use.
+MIT — see [LICENSE](LICENSE).
 
 ---
 
 ## References
 
-- [Basel III Framework](https://www.bis.org/bcbs/basel3.htm) - Risk-weighted asset standards
+- Basel Framework (BIS) — inspiration for the simplified risk-weight bands
 - [React Hooks Documentation](https://react.dev/reference/react) - State management patterns
 - [Tailwind CSS Utility Classes](https://tailwindcss.com/docs) - Styling approach
 

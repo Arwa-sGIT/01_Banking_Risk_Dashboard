@@ -83,23 +83,13 @@ const BankingControlTower = () => {
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [searchQuery]);
 
-  // Risk Weight Mapping (Basel III)
-  const getRiskWeight = (rating) => {
-    if (rating.startsWith('AAA') || rating.startsWith('AA')) return 0.20;
-    if (rating.startsWith('A')) return 0.50;
-    if (rating.startsWith('BBB')) return 0.75;
-    if (rating.startsWith('BB') || rating.startsWith('B')) return 1.00;
-    return 1.50;
-  };
+  // Simplified, Basel-inspired risk weights and watchlist/KPI logic
+// live in src/riskLogic.js so the test suite covers shipped code.
+const { getRiskWeight, shouldFlag, calculateKPIs } = window.RiskLogic;
 
   // CORE BUSINESS LOGIC: Morning Watchlist Rules
   const watchlistClients = useMemo(() => {
-    return portfolioData.filter(client => {
-      const ruleA = client.Days_Past_Due > 0;
-      const ruleB = client.KYC_Status !== 'Valid';
-      const ruleC = client.Credit_Rating.startsWith('C');
-      return ruleA || ruleB || ruleC;
-    });
+    return portfolioData.filter(client => shouldFlag(client));
   }, []);
 
   // Stress Test Logic
@@ -135,15 +125,6 @@ const BankingControlTower = () => {
     return data;
   }, [activeView, watchlistClients, stressTestData, searchQuery]);
 
-  // KPI Calculations
-  const calculateKPIs = (dataset) => {
-    const totalExposure = dataset.reduce((sum, c) => sum + c.Outstanding_Balance, 0);
-    const rwa = dataset.reduce((sum, c) => sum + (c.Outstanding_Balance * getRiskWeight(c.Credit_Rating)), 0);
-    const activeAlerts = dataset.filter(c => 
-      c.Days_Past_Due > 0 || c.KYC_Status !== 'Valid' || c.Credit_Rating.startsWith('C')
-    ).length;
-    return { totalExposure, rwa, activeAlerts };
-  };
 
   const viewDataset = activeView === 'watchlist' ? watchlistClients : stressTestData;
   const displayKPIs = calculateKPIs(viewDataset);
@@ -286,7 +267,7 @@ const BankingControlTower = () => {
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Corporate Risk Overview</h1>
             <p className="text-slate-500 text-sm mt-1 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              Real-time monitoring • {portfolioData.length} corporate facilities
+              Interactive monitoring • {portfolioData.length} corporate facilities
             </p>
           </div>
           
@@ -347,7 +328,7 @@ const BankingControlTower = () => {
               </div>
             </div>
             <div className="flex items-center gap-2 text-xs font-medium">
-              <span className="text-slate-500">Basel III Compliant</span>
+              <span className="text-slate-500">Simplified, Basel-inspired weights</span>
             </div>
           </div>
 
@@ -610,14 +591,14 @@ const BankingControlTower = () => {
         <div className="mt-8 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <div className="flex items-center gap-6">
-              <span className="font-semibold text-slate-700">Real Data: {portfolioData.length} Corporate Facilities</span>
+              <span className="font-semibold text-slate-700">Synthetic data: {portfolioData.length} Corporate Facilities</span>
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
                 <span>Rules-based logic</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-                <span>Basel III compliant</span>
+                <span>Simplified, Basel-inspired weights</span>
               </div>
             </div>
             <div className="flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full border border-emerald-100">

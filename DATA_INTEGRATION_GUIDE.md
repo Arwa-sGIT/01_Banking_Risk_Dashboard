@@ -2,12 +2,12 @@
 
 ## Using Your Real Banking Portfolio Data
 
-This guide explains how the dashboard was adapted to use your real `banking_portfolio_data.csv` file (750 corporate loans).
+This guide explains how the dashboard was adapted to use the synthetic `banking_portfolio_data.csv` file (750 corporate loans).
 
 ## Current Implementation
 
 ### What's Included
-The React component (`BankingControlTower_RealData.jsx`) currently displays **50 corporate clients** sampled from your dataset. This is optimized for:
+The React component (`src/BankingControlTower.jsx`) currently displays **49 corporate facilities** sampled from your dataset. This is optimized for:
 - ✅ Fast page load times
 - ✅ Smooth interactions
 - ✅ Demo/presentation purposes
@@ -239,5 +239,5 @@ For questions about data integration:
 
 ---
 
-**Current Status**: Dashboard displays **50/750 facilities** (optimized sample)  
+**Current Status**: Dashboard displays **49/750 facilities** (optimized sample)  
 **Ready to expand**: Follow Option 1 above to use full dataset
