@@ -306,4 +306,4 @@ MIT — see [LICENSE](LICENSE).
 
 ---
 
-**Built with React, Python, and domain knowledge of corporate banking operations.**
+**Built with React and Python, drawing on operations and compliance experience.**
